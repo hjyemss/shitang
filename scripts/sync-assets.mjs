@@ -24,12 +24,15 @@ async function main() {
   }
   await cp(p('web/assets/js/modules/coldchain.js'), p('public/legacy/dashboard/modules/coldchain.js'));
   await cp(p('web/assets/css/app.css'), p('public/legacy/dashboard/app.css'));
+  // React 入口 import 的那份 CSS 也一起同步（单一来源仍是 web/assets/css/app.css）
+  await cp(p('web/assets/css/app.css'), p('src/dashboard/app.css'));
 
   // 2) 营养模块
   await mkdir(p('public/legacy/nutrition'), { recursive: true });
   for (const f of ['nutri.js', 'data.js', 'nutri.css']) {
     await cp(p(`web/nutrition/${f}`), p(`public/legacy/nutrition/${f}`));
   }
+  await cp(p('web/nutrition/nutri.css'), p('src/nutrition/nutri.css'));
 
   // 3) 随站数据
   await mkdir(p('public/data'), { recursive: true });

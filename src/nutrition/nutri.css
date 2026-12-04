@@ -430,8 +430,3 @@ svg.chart { width: 100%; height: auto; display: block; }
 .btn.ghost { background: transparent; border-color: var(--line); color: var(--text); }
 .btn.ghost:hover { border-color: var(--accent2); color: var(--accent2); }
 .btn svg { flex: 0 0 auto; }
-
-.boot-error {
-  position: fixed; right: 16px; bottom: 16px; z-index: 60;
-  font-size: 12px; color: #f87171;
-}
