@@ -36,7 +36,7 @@
      学生视图（默认）：必须先登录，只看得到自己的数据
      管理视图：总控平台跳转时带 ?role=admin，可看全员与全员报表
   ------------------------------------------------------------------ */
-  const IS_ADMIN = /[?&]role=admin/.test(location.search) || HASH_TAB === 'admin';
+  const IS_ADMIN = /[?&]role=admin/.test(location.search);
   const LOCKED = !IS_ADMIN;
   const SESS_KEY = 'nutri.session.v1';
   const DEMO_PASS = '123456';
@@ -47,19 +47,11 @@
     try { v ? localStorage.setItem(SESS_KEY, JSON.stringify(v)) : localStorage.removeItem(SESS_KEY); } catch (e) {}
   }
   let SESSION = IS_ADMIN ? null : readSession();
-  const ADMIN_FLAG = 'nutri.fromAdmin';
-  const bindBackAdmin = function (root) {
-    const b = root.querySelector('#btn-back-admin');
-    if (b) b.onclick = function () {
-      try { sessionStorage.removeItem(ADMIN_FLAG); } catch (e) {}
-      location.href = location.pathname + '?role=admin' + (location.hash || '');
-    };
-  };
   const findStu = function (id) {
-    return STUDENTS.filter(function (x) { return x.id === id || x.card_no === id; })[0] || null;
+    return STUDENTS.filter(function (x) { return x.id === id || x.card_mask === id; })[0] || null;
   };
   if (SESSION && !findStu(SESSION.id)) SESSION = null;
-  /* 演示用：?demo=S2023001 可直接以某学生身份进入（省得每次输密码） */
+  /* 演示用：?demo=S001（学号）可直接以某学生身份进入（省得每次输密码） */
   const DEMO_AS = (location.search.match(/[?&]demo=([^&]+)/) || [])[1];
   if (!IS_ADMIN && DEMO_AS) {
     const _u = findStu(decodeURIComponent(DEMO_AS));
@@ -508,15 +500,15 @@
   /* --------------------------------------------------- 登录页 */
   function loginScreen() {
     const demo = STUDENTS.slice(0, 3).map(function (x) {
-      return esc(x.card_no) + '（' + esc(x.name) + '）';
+      return esc(x.id) + '（' + esc(x.name) + '）';
     }).join(' · ');
     return '<section class="login">' +
       '<div class="login-card">' +
         '<div class="lg-code">03</div>' +
         '<h1>学生营养 · 登录</h1>' +
-        '<p class="lg-sub">用一卡通号登录，只能查看自己的用餐记录与营养报表。</p>' +
+        '<p class="lg-sub">用学号登录，只能查看自己的用餐记录与营养报表。</p>' +
         '<form id="login-form" autocomplete="off">' +
-          '<label>一卡通号 / 学号<input id="lg-id" autocomplete="username" placeholder="如 S2023001"></label>' +
+          '<label>学号<input id="lg-id" autocomplete="username" placeholder="如 S001"></label>' +
           '<label>密码<input id="lg-pw" type="password" autocomplete="current-password" placeholder="演示密码 123456"></label>' +
           '<div class="lg-err" id="lg-err"></div>' +
           '<button type="submit" class="btn wide">登录</button>' +
@@ -609,29 +601,16 @@
     const who = document.getElementById('whoami');
     if (!who) return;
     if (IS_ADMIN) {
-      who.innerHTML = '<span class="wtag">管理视图 · 全员</span><button class="wlink" id="btn-to-student">切换为学生视图</button>';
-      const b0 = who.querySelector('#btn-to-student');
-      if (b0) b0.onclick = function () {
-        // 去掉 ?role=admin 回到学生登录页；单文件版没有 index.html 可回，必须用当前路径
-        try { sessionStorage.setItem(ADMIN_FLAG, '1'); } catch (e) {}
-        location.href = location.pathname + (location.hash || '');
-      };
+      // 管理视图只能从总控平台（?role=admin）进入，页内不提供切到学生视图的入口
+      who.innerHTML = '<span class="wtag">管理视图 · 全员</span>';
       return;
     }
-    const backAdmin = (function () {
-      try { return sessionStorage.getItem(ADMIN_FLAG) === '1'; } catch (e) { return false; }
-    })();
-    const backBtn = backAdmin
-      ? '<button class="wlink" id="btn-back-admin">返回管理视图</button>'
-      : '';
     if (!SESSION) {
-      who.innerHTML = backBtn;
-      bindBackAdmin(who);
+      who.innerHTML = '';
       return;
     }
-    who.innerHTML = '<span class="wtag">' + esc(SESSION.name) + '</span>' + backBtn +
+    who.innerHTML = '<span class="wtag">' + esc(SESSION.name) + '</span>' +
       '<button class="wlink" id="btn-logout">退出</button>';
-    bindBackAdmin(who);
     const b = who.querySelector('#btn-logout');
     if (b) b.onclick = function () {
       writeSession(null); SESSION = null; state.stu = null; state.tab = 'recommend';
@@ -649,7 +628,7 @@
       const raw = (main.querySelector('#lg-id').value || '').trim();
       const pw = (main.querySelector('#lg-pw').value || '').trim();
       const stu = findStu(raw) || findStu(raw.toUpperCase());
-      if (!stu) { err.textContent = '查不到这个一卡通号，试试 S2023001'; return; }
+      if (!stu) { err.textContent = '查不到这个学号，试试 S001'; return; }
       if (pw !== DEMO_PASS) { err.textContent = '密码不对（演示密码 ' + DEMO_PASS + '）'; return; }
       SESSION = { id: stu.id, name: stu.name, ts: Date.now() };
       writeSession(SESSION);
@@ -671,9 +650,22 @@
   paintWho();
   render();
 
+  /* 数据新鲜度：演示数据放久了必须显式提示，别让人误当实时 */
   const stamp = document.getElementById('stamp');
   if (stamp) {
-    const t = (R.generated_at || F.generated_at || '').replace('T', ' ').slice(0, 16);
+    const raw = R.generated_at || F.generated_at || '';
+    const t = raw.replace('T', ' ').slice(0, 16);
     stamp.textContent = '数据更新 ' + (t || '--');
+    const gen = new Date(String(raw).replace(' ', 'T'));
+    if (!isNaN(gen.getTime())) {
+      const days = Math.floor((Date.now() - gen.getTime()) / 86400000);
+      if (days >= 3) {
+        stamp.classList.add('stamp-stale');
+        stamp.textContent = '数据已过期 ' + days + ' 天 · 仅供演示';
+      } else if (days >= 1) {
+        stamp.classList.add('stamp-warn');
+        stamp.textContent = '数据 ' + days + ' 天未更新 · 演示中';
+      }
+    }
   }
 })();

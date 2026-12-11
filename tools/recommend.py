@@ -9,7 +9,7 @@
   web/data/traffic_demo.csv   历史消费（用于「近三天是否吃过」）
 输出：
   web/data/recommend.json     {generated_at, day, meal, now, students:[{
-                                student{id,name,class_name,card_no},
+                                student{id,name,class_name,card_mask},
                                 gap{dim,amount,unit}, target{window_id,window_name,floor,dish},
                                 wait_min, reason:[...], score}]}
 
@@ -57,6 +57,13 @@ DIM_HINT = {
     "锌": ("牛肉", "牡蛎", "虾", "坚果", "猪肉", "鸡蛋"),
 }
 
+
+def mask_card(card):
+    """卡号脱敏：S2023001 -> S20***01。对外输出一律用这个，绝不出明文卡号。"""
+    c = str(card or '')
+    if len(c) <= 5:
+        return c[:1] + '*' * max(1, len(c) - 1)
+    return c[:3] + '*' * (len(c) - 5) + c[-2:]
 
 def load_dishes():
     out = {}
@@ -249,7 +256,7 @@ def build():
             reason.append("这道菜你近三天没吃过，换个口味正好")
         out.append(dict(
             student=dict(id=s["id"], name=s["name"], class_name=s["class_name"],
-                         card_no=s["card_no"]),
+                         card_mask=s.get("card_mask") or ""),
             gap=dict(dim=dim, amount=round(amount, 1), unit=unit),
             target=dict(window_id=w["window_id"], window_name=w["window_name"],
                         floor=w["floor"], dish=best["dish"]),

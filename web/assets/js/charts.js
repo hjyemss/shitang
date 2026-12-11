@@ -94,17 +94,36 @@
         esc(opt.threshold.label || '阈值') + '</text>';
     }
 
-    (opt.markers || []).forEach(m => {
-      if (m.index === undefined || !labels[m.index]) return;
-      const mx = x(m.index), my = y(m.value);
-      g += '<circle cx="' + mx + '" cy="' + my + '" r="3.6" fill="var(--warn)" stroke="var(--panel)" stroke-width="1.5"/>';
-      g += '<text x="' + mx + '" y="' + (my - 11) + '" text-anchor="middle" font-size="11" fill="var(--warn)">' +
-        esc(m.label) + '</text>';
+    /* 标记点：所有点都画圆，但文字标签只在「一簇里最高的那个」上写，
+       否则超温点密的时候数字会糊成一片（冷链页 3 秒一个采样点）。 */
+    const marks = (opt.markers || [])
+      .filter(m => m.index !== undefined && labels[m.index])
+      .map(m => ({ m: m, mx: x(m.index), my: y(m.value) }));
+    marks.forEach(o => {
+      g += '<circle cx="' + o.mx.toFixed(1) + '" cy="' + o.my.toFixed(1) + '" r="3.2" fill="var(--warn)"' +
+        ' stroke="var(--panel)" stroke-width="1.4"/>';
+    });
+    const gap = opt.labelGap || 78;
+    const buckets = new Map();
+    marks.forEach(o => {
+      const k = Math.floor(o.mx / gap);
+      const cur = buckets.get(k);
+      if (!cur || o.m.value > cur.m.value) buckets.set(k, o);
+    });
+    let nth = 0;
+    buckets.forEach(o => {
+      const lift = (nth++ % 2) ? 26 : 12;   // 相邻标签上下错开，避免横向贴着
+      const ly = Math.max(pad.t + 10, o.my - lift);
+      g += '<text x="' + o.mx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="11"' +
+        ' fill="var(--warn)">' + esc(o.m.label) + '</text>';
     });
 
     const step = Math.ceil(n / 8);
+    let lastText = null;
     labels.forEach((lb, i) => {
       if (i % step !== 0 && i !== n - 1) return;
+      if (lb === lastText) return;          // 同名的相邻刻度不重复写（3 秒采样会连续重复同一分钟）
+      lastText = lb;
       g += '<text x="' + x(i) + '" y="' + (h - 9) + '" text-anchor="middle" font-size="11" fill="var(--dim)">' +
         esc(lb) + '</text>';
     });

@@ -1,6 +1,6 @@
 :root {
-  --bg: #070d14; --panel: #0d1621; --line: #1b2836;
-  --text: #e8eef6; --muted: #8fa3ba; --dim: #5d7290;
+  --bg: #0d2137; --panel: #16304b; --line: #24405f;
+  --text: #e8f0fb; --muted: #9db2cf; --dim: #6b83a4;
   --accent: #38bdf8; --accent2: #34d399;
 }
 * { box-sizing: border-box; }
@@ -8,9 +8,10 @@ body {
   margin: 0; min-height: 100vh; color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
   background:
-    radial-gradient(1100px 620px at 15% -10%, #10263a 0%, transparent 60%),
-    radial-gradient(900px 520px at 95% 8%, #102a24 0%, transparent 62%),
-    var(--bg);
+    radial-gradient(1100px 640px at 12% -12%, rgba(56, 189, 248, 0.20), transparent 62%),
+    radial-gradient(900px 560px at 92% -6%, rgba(99, 102, 241, 0.18), transparent 60%),
+    radial-gradient(900px 620px at 70% 112%, rgba(45, 212, 191, 0.14), transparent 62%),
+    linear-gradient(168deg, var(--bg) 0%, #0b2034 46%, #091a2c 100%);
   display: flex; justify-content: center; padding: 56px 20px 40px;
 }
 .wrap { width: 100%; max-width: 980px; }
@@ -26,7 +27,8 @@ h1 { font-size: 30px; margin: 0 0 12px; letter-spacing: -.02em; }
 .card {
   position: relative; display: flex; flex-direction: column; gap: 6px;
   padding: 22px 22px 20px; border-radius: 14px; text-decoration: none; color: inherit;
-  background: linear-gradient(180deg, rgba(20,34,48,.92), rgba(13,22,33,.92));
+  background: linear-gradient(168deg, rgba(26, 50, 78, 0.82), rgba(16, 34, 55, 0.86));
+  backdrop-filter: blur(6px);
   border: 1px solid var(--line); transition: .18s ease;
 }
 .card:hover { border-color: var(--accent); transform: translateY(-2px); }

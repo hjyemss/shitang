@@ -21,6 +21,13 @@ J = lambda *p: os.path.join(ROOT, *p)
 ADVICE_LIB = J("data/advice.json")
 OUT = J("web/data/nutrition.json")
 
+def mask_card(card):
+    """卡号脱敏：S2023001 -> S20***01。对外输出一律用这个，绝不出明文卡号。"""
+    c = str(card or '')
+    if len(c) <= 5:
+        return c[:1] + '*' * max(1, len(c) - 1)
+    return c[:3] + '*' * (len(c) - 5) + c[-2:]
+
 WEEK = "2026-W48"
 DAY_LABEL = ["11/23", "11/24", "11/25", "11/26", "11/27"]
 DAYS = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27"]
@@ -151,7 +158,7 @@ def main():
 
         students.append(dict(
             label=stu["class_name"] + " · " + stu["name"], id=stu["student_id"], name=stu["name"],
-            class_name=stu["class_name"], card_no=stu["card_no"], week=WEEK,
+            class_name=stu["class_name"], card_mask=mask_card(stu["card_no"]), week=WEEK,
             grade=stu["grade"], sex=stu["sex"],
             score=round(avg_score, 1), grade_letter=letter,
             kpis=kpis,

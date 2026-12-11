@@ -69,7 +69,7 @@ def build(agg):
         top = [g for g in gaps if not g["over"]][:3]
         students.append(dict(
             student=dict(id=sid, name=stu["name"], class_name=stu["class_name"],
-                         card_no=stu["card_no"], sex=stu["sex"], age=int(stu["age"]),
+                         card_mask=ND.mask_card(stu["card_no"]), sex=stu["sex"], age=int(stu["age"]),
                          archetype=stu["archetype"], dri_basis="14-17%s" % stu["sex"]),
             week=dict(days_with_data=n, score=round(sum(d["score"] for d in days) / n, 1),
                       grade=NR._grade(sum(d["score"] for d in days) / n),
@@ -113,7 +113,7 @@ def main():
 
     if args.student:
         hit = [s for s in students
-               if args.student in (s["student"]["name"], s["student"]["id"], s["student"]["card_no"])]
+               if args.student in (s["student"]["name"], s["student"]["id"], s["student"].get("card_mask", ""))]
         if not hit:
             print("没找到 %s（可选：%s）" % (args.student, "、".join(s["student"]["name"] for s in students)))
             return

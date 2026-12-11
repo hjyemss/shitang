@@ -430,3 +430,44 @@ svg.chart { width: 100%; height: auto; display: block; }
 .btn.ghost { background: transparent; border-color: var(--line); color: var(--text); }
 .btn.ghost:hover { border-color: var(--accent2); color: var(--accent2); }
 .btn svg { flex: 0 0 auto; }
+
+/* ================= 数据新鲜度 ================= */
+.stamp.stamp-warn { color: #ffd166; }
+.stamp.stamp-stale { color: #ff7d84; font-weight: 600; }
+.stamp.stamp-stale::before { content: '⚠ '; }
+
+/* ================= 窄屏（手机 390px 一档） ================= */
+@media (max-width: 760px) {
+  main { padding: 14px 12px 44px; }
+  .topbar { flex-wrap: wrap; gap: 8px; }
+  .tabs { order: 3; flex: 0 0 100%; width: 100%; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: 0 0 auto; white-space: nowrap; }
+  .hero-stats, .stats { flex-wrap: wrap; gap: 8px; }
+  .hero-stats > *, .stats > * { flex: 1 1 45%; min-width: 0; }
+  .grid.c2, .grid.c3, .grid.c4 { grid-template-columns: 1fr; }
+  .card { padding: 13px 14px; }
+  .report-bar .r-note { display: none; }
+  .report-bar .r-sel { min-width: 0; flex: 1 1 100%; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .report { padding: 18px 14px 16px; border-radius: 0; box-shadow: none;
+            width: 100%; max-width: 100%; box-sizing: border-box; }
+  .report * { min-width: 0; }
+  .report .r-sum, .report .r-meta span { overflow-wrap: anywhere; }
+  .report .r-title { font-size: 20px; }
+  .report .r-brand { font-size: 11px; }
+  .r-meta { gap: 6px 14px; font-size: 12px; }
+  .r-meta span { white-space: normal; }
+  .report .r-score { flex-wrap: wrap; gap: 10px 14px; padding: 12px 12px; }
+  .r-num { font-size: 30px; }
+  .report .r-sum { flex: 1 1 100%; font-size: 12px; }
+  .report .r-two { flex-direction: column; align-items: stretch; gap: 10px; }
+  .r-two .r-chart { text-align: center; }
+  .r-chart svg { max-width: 260px; }
+  .report .r-tb { font-size: 11.5px; }
+  .report .r-tb th, .report .r-tb td { padding: 5px 4px; white-space: normal; }
+  .r-tb .num { white-space: nowrap; }
+  .rs { padding: 0 5px; font-size: 10.5px; }
+  .r-p { font-size: 12px; }
+  .stamp { white-space: normal; }
+}

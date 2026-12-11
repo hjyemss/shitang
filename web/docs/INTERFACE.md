@@ -108,7 +108,7 @@
   "students": [
     {
       "label": "高二(3)班 · 王小明", "id": "S2023001", "name": "王小明",
-      "class_name": "高二(3)班", "card_no": "6221 0034", "week": "2026-W46",
+      "class_name": "高二(3)班", "card_mask": "622***34", "week": "2026-W46",
       "kpis": [
         { "icon": "nutrition", "label": "日均热量", "value": "1819", "unit": "kcal",
           "tone": "ok", "delta": "推荐 2000 kcal", "source": "点餐记录" }
@@ -139,6 +139,9 @@
 
 ---
 
+> **隐私红线**：`nutrition.json` / `recommend.json` / `gap_demo.json` 一律不外发明文卡号，
+> 只给 `id`（学号）与 `card_mask`（如 `S20***01`）。生成脚本已内置 `mask_card()`，新增字段时照此办理。
+
 ## 4A. 缺口与推荐 · `recommend.json`（数据组 → 前端）
 
 浏览器只读这一个文件就能画出「缺口与推荐」页；它依赖 `nutrition.json` 提供雷达图与缺口明细。
@@ -151,7 +154,7 @@
   "now": "11:50",
   "students": [
     {
-      "student": { "id": "S2023001", "name": "王小明", "class_name": "高二(3)班", "card_no": "S2023001" },
+      "student": { "id": "S001", "name": "王小明", "class_name": "高二(3)班", "card_mask": "S20***01" },
       "gap":    { "dim": "维生素A", "amount": 691.5, "unit": "μgRAE" },
       "target": { "window_id": "1F-L-06", "window_name": "档口4", "floor": "一层", "dish": "清炒西蓝花" },
       "wait_min": 2.0,
@@ -182,7 +185,7 @@
 
 ```json
 {
-  "card_no": "S2023001",
+  "card_mask": "S20***01",
   "week": "2026-W48",
   "channel": "wechat_mp",
   "template_id": "weekly_nutrition_v1",
@@ -198,7 +201,7 @@
 
 | 约定 | 说明 |
 | --- | --- |
-| 幂等 | 同一 `card_no` + `week` 重复提交时返回第一次的结果，不重复推送 |
+| 幂等 | 同一学号 `id` + `week` 重复提交时返回第一次的结果，不重复推送 |
 | 限流 | 每名学生每周最多 1 条周报 + 1 条提醒 |
 | 失败重试 | 服务号返回 45009（接口调用超限）时退避 10 分钟重试，最多 3 次 |
 | 退订 | `unsubscribe_url` 必须带；退订后 24 小时内生效，且不再收到提醒类消息 |

@@ -5,16 +5,28 @@
    ============================================================ */
 
 :root {
-  --bg: #060b14;
-  --bg-grid: rgba(90, 150, 220, 0.06);
-  --panel: #0a1424;
-  --panel2: #0e1c30;
-  --panel3: #12233a;
-  --line: rgba(120, 170, 255, 0.14);
-  --line2: rgba(120, 170, 255, 0.26);
+  /* 底色从近黑提到「深海蓝」，再叠三团极光，亮度上来了但不刺眼 */
+  --bg: #0d2137;
+  --bg-mid: #0b2034;
+  --bg-deep: #091a2c;
+  --aur1: rgba(56, 189, 248, 0.20);
+  --aur2: rgba(99, 102, 241, 0.18);
+  --aur3: rgba(45, 212, 191, 0.14);
+  --aur4: rgba(139, 92, 246, 0.12);
+  --bg-grid: rgba(110, 170, 240, 0.05);
+  --panel: #10243a;
+  --panel2: #16304b;
+  --panel3: #1c3a58;
+  /* 带透明的面板层（让背景极光透出一点） */
+  --panel-a: rgba(24, 46, 72, 0.80);
+  --panel-b: rgba(16, 34, 55, 0.84);
+  --banner-a: rgba(12, 38, 31, 0.90);
+  --banner-b: rgba(12, 26, 41, 0.90);
+  --line: rgba(130, 180, 255, 0.16);
+  --line2: rgba(130, 180, 255, 0.30);
   --text: #e8f0fb;
   --muted: #9db2cf;
-  --dim: #6b83a4;
+  --dim: #8299b6;
   --accent: #38bdf8;
   --accent2: #6366f1;
   --ok: #34d399;
@@ -30,10 +42,20 @@
 
 html[data-theme="light"] {
   --bg: #eef3fa;
+  --bg-mid: #e7eef9;
+  --bg-deep: #dfe9f6;
+  --aur1: rgba(56, 189, 248, 0.16);
+  --aur2: rgba(99, 102, 241, 0.12);
+  --aur3: rgba(45, 212, 191, 0.12);
+  --aur4: rgba(139, 92, 246, 0.08);
   --bg-grid: rgba(40, 90, 150, 0.07);
   --panel: #ffffff;
   --panel2: #f5f8fd;
   --panel3: #e9f0fa;
+  --panel-a: rgba(255, 255, 255, 0.92);
+  --panel-b: rgba(246, 250, 255, 0.94);
+  --banner-a: rgba(232, 250, 243, 0.96);
+  --banner-b: rgba(244, 251, 255, 0.96);
   --line: rgba(30, 70, 120, 0.14);
   --line2: rgba(30, 70, 120, 0.24);
   --text: #0f2135;
@@ -57,16 +79,31 @@ body {
   font-family: var(--font);
   color: var(--text);
   background:
-    radial-gradient(1200px 600px at 78% -10%, rgba(56, 189, 248, 0.10), transparent 60%),
-    radial-gradient(900px 500px at 10% 110%, rgba(99, 102, 241, 0.10), transparent 60%),
+    radial-gradient(1250px 720px at 8% -12%, var(--aur1), transparent 62%),
+    radial-gradient(1100px 640px at 92% -4%, var(--aur2), transparent 60%),
+    radial-gradient(1150px 720px at 76% 112%, var(--aur3), transparent 62%),
+    radial-gradient(900px 560px at 14% 104%, var(--aur4), transparent 66%),
     linear-gradient(var(--bg-grid) 1px, transparent 1px) 0 0 / 42px 42px,
     linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px) 0 0 / 42px 42px,
-    var(--bg);
+    linear-gradient(168deg, var(--bg) 0%, var(--bg-mid) 46%, var(--bg-deep) 100%);
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
 
-.app { display: flex; min-height: 100vh; }
+.app { display: flex; min-height: 100vh; position: relative; }
+
+/* 极细颗粒：压住大色块的渐变条纹（海报级质感，几乎看不见） */
+.app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
 
 /* 屏幕较矮时（笔记本 768/800 高度）收紧侧边栏，让它尽量不用滚动，
    从根上避免侧边栏里出现一条滚动条 */
@@ -87,7 +124,9 @@ body {
   width: var(--sidebar-w);
   flex: 0 0 var(--sidebar-w);
   border-right: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(12, 24, 41, 0.92), rgba(6, 12, 22, 0.92));
+  background:
+    radial-gradient(600px 240px at 20% -8%, rgba(56, 189, 248, 0.10), transparent 62%),
+    linear-gradient(180deg, rgba(16, 32, 51, 0.90), rgba(9, 20, 34, 0.92));
   backdrop-filter: blur(8px);
   padding: 22px 16px 18px;
   display: flex;
@@ -214,8 +253,9 @@ html[data-theme="light"] .topbar { background: rgba(255, 255, 255, 0.75); }
   position: relative; overflow: hidden;
   border-radius: 18px; border: 1px solid var(--line2);
   background:
-    radial-gradient(700px 260px at 88% -30%, rgba(56, 189, 248, 0.30), transparent 65%),
-    linear-gradient(115deg, #0b2138 0%, #0d2a44 45%, #10384f 100%);
+    radial-gradient(680px 260px at 88% -30%, rgba(56, 189, 248, 0.34), transparent 65%),
+    radial-gradient(520px 220px at 8% 120%, rgba(139, 92, 246, 0.22), transparent 62%),
+    linear-gradient(115deg, #102a45 0%, #14375a 45%, #12455f 100%);
   box-shadow: var(--shadow);
   padding: 26px 28px;
   display: flex; gap: 24px; align-items: center; justify-content: space-between;
@@ -254,7 +294,8 @@ html[data-theme="light"] .hero {
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .kpi {
   border: 1px solid var(--line); border-radius: var(--radius);
-  background: linear-gradient(160deg, var(--panel2), var(--panel));
+  background: linear-gradient(160deg, var(--panel-a), var(--panel-b));
+  backdrop-filter: blur(4px);
   padding: 15px 16px 13px; position: relative; overflow: hidden;
 }
 .kpi::before {
@@ -288,7 +329,8 @@ html[data-theme="light"] .hero {
 
 .panel {
   border: 1px solid var(--line); border-radius: var(--radius);
-  background: linear-gradient(170deg, var(--panel2), var(--panel));
+  background: linear-gradient(170deg, var(--panel-a), var(--panel-b));
+  backdrop-filter: blur(6px);
   padding: 16px 18px 14px;
   min-width: 0;
 }
@@ -350,8 +392,9 @@ html[data-theme="light"] .hero {
 
 /* ---------------------------------------------------------- 告警时间线 */
 .timeline { display: flex; flex-direction: column; }
-.tl-item { display: grid; grid-template-columns: 42px 54px 1fr; gap: 8px; align-items: start; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 12px; }
+.tl-item { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 12px; }
 .tl-item:last-child { border-bottom: none; }
+.tl-item > .tl-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tl-time { color: var(--dim); font-variant-numeric: tabular-nums; font-size: 11.5px; }
 .tl-text { color: var(--muted); line-height: 1.55; }
 
@@ -509,7 +552,7 @@ html[data-theme="light"] .code { background: #f3f7fc; }
   border: 1px solid rgba(52, 211, 153, 0.34);
   background:
     radial-gradient(circle at 92% 50%, rgba(52, 211, 153, 0.16), transparent 60%),
-    linear-gradient(100deg, rgba(10, 32, 26, 0.92), rgba(10, 22, 36, 0.92));
+    linear-gradient(100deg, var(--banner-a), var(--banner-b));
   color: inherit;
   text-decoration: none;
   transition: border-color 0.15s ease, transform 0.15s ease;

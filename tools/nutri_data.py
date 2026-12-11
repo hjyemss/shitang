@@ -105,3 +105,11 @@ def window_names():
             if r["window_id"]:
                 out[r["window_id"]] = (r["window_name"], r["floor"], r["meal"])
     return out
+
+
+def mask_card(card):
+    """卡号脱敏：S2023001 -> S20***01。对外输出一律用这个，绝不出明文卡号。"""
+    c = str(card or "")
+    if len(c) <= 5:
+        return c[:1] + "*" * max(1, len(c) - 1)
+    return c[:3] + "*" * (len(c) - 5) + c[-2:]

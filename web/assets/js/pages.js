@@ -10,9 +10,19 @@
   const C = global.Charts;
   const esc = P.esc;
 
+  /* 营养模块入口：大屏在 /dashboard/ 子目录（构建版）时是 ../nutrition/index.html，
+     在站点根（web/ 老结构）时是 nutrition/index.html —— 两种摆放都成立。 */
+  const nutritionHref = function () {
+    const path = (typeof location !== 'undefined' && location.pathname) || '';
+    if (/\/dashboard\/[^/]*$/.test(path)) return '../nutrition/index.html?role=admin';
+    // 双击版单文件：营养页是同目录的「营养模块.html」
+    if (location.protocol === 'file:') return '营养模块.html?role=admin';
+    return 'nutrition/index.html?role=admin';
+  };
+
   // 03 营养已独立成站，总控里这两个页面只做摘要，完整分析跳过去看
   const extLink = function (text) {
-    return '<a class="ext-banner ext-slim" href="nutrition/index.html?role=admin">' +
+    return '<a class="ext-banner ext-slim" href="' + nutritionHref() + '">' +
       '<span class="eb-code">03</span><span class="eb-body"><b>' + text + '</b>' +
       '<i>完整分析在独立站点：菜品营养库 / 六维评分明细 / 缺口联动推荐 / 窗口等待</i></span>' +
       '<span class="eb-go">前往营养模块（管理视图）→</span></a>';
@@ -32,7 +42,7 @@
 
       const hero = ui.hero(d.hero);
       const extBanner =
-        '<a class="ext-banner" href="nutrition/index.html?role=admin">' +
+        '<a class="ext-banner" href="' + nutritionHref() + '">' +
           '<span class="eb-code">03</span>' +
           '<span class="eb-body">' +
             '<b>学生营养 · 已拆分为独立站点</b>' +
@@ -232,7 +242,7 @@
         '<select id="stu">' + all.map((x, i) =>
           '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('') +
         '</select>' +
-        '<span class="kpi-src">卡号 ' + esc(s.card_no) + ' · 学号 ' + esc(s.id) + '</span></div>';
+        '<span class="kpi-src">学号 ' + esc(s.id) + ' · ' + esc(s.class_name) + '</span></div>';
 
       const radar = s.radar || { axes: [], actual: [] };
       const radarPanel = ui.panel({
